@@ -1,0 +1,11 @@
+// Motor Mechanic is static files only, served by Cloudflare's assets service.
+{
+  "name": "motor-mechanic",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./site",
+    "not_found_handling": "single-page-application"
+  },
+  "workers_dev": false,
+  "routes": [{ "pattern": "motors.blindiephoenix.com", "custom_domain": true }]
+}

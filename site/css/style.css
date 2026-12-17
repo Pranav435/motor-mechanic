@@ -1,0 +1,738 @@
+/* Motor Mechanic styles. The page is a yellow workshop wall; the stage is a dark cabinet screen. */
+
+:root {
+  color-scheme: light dark;
+  --y: light-dark(#f6c445, #1b1912);
+  --y-deep: light-dark(#e8a917, #12110c);
+  --ink: light-dark(#17150f, #f4efe2);
+  --card: light-dark(#fffdf5, #26231b);
+  --card-2: light-dark(#fff6dc, #2f2b21);
+  --mute: light-dark(#5c564a, #b9b2a3);
+  --acc: light-dark(#b3401b, #ff8a5c);
+  --acc-deep: light-dark(#7d2a10, #c25a30);
+  --on-acc: light-dark(#ffffff, #17150f);
+  --ln: light-dark(#e5dcc4, #3d382d);
+  --gold: light-dark(#a86f00, #f6c445);
+  --win: light-dark(#fff1c2, #3a3014);
+  --fail: light-dark(#ffe1d8, #3a1d15);
+  --cyan: #7ef9ff;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font:
+    17px/1.55 Inter,
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
+  background-color: var(--y);
+  background-image: radial-gradient(
+    light-dark(rgba(23, 21, 15, 0.13), rgba(255, 255, 255, 0.05)) 1.6px,
+    transparent 2px
+  );
+  background-size: 22px 22px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: "Chakra Petch", Inter, system-ui, sans-serif;
+  line-height: 1.08;
+  margin: 0 0 0.45em;
+}
+h1 {
+  font-size: clamp(42px, 6vw, 64px);
+  letter-spacing: -0.01em;
+}
+h2 {
+  font-size: clamp(28px, 3.4vw, 40px);
+}
+h3 {
+  font-size: 22px;
+  line-height: 1.25;
+}
+h1:focus,
+h2:focus,
+h3:focus {
+  outline: none;
+}
+p {
+  margin: 0 0 0.9em;
+  max-width: 62ch;
+}
+a {
+  color: var(--acc);
+  font-weight: 600;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- header ---------- */
+
+.bar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 20px max(4vw, 16px) 14px;
+}
+.bar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 10px;
+  background: repeating-linear-gradient(-45deg, #17150f 0 14px, #f6c445 14px 28px);
+}
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  font:
+    700 24px "Chakra Petch",
+    sans-serif;
+  padding: 6px 0;
+  min-height: 44px;
+  cursor: pointer;
+}
+.logo-mark {
+  width: 36px;
+  height: 36px;
+}
+.logo-rotor {
+  transform-origin: 16px 16px;
+  animation: turn 4s linear infinite;
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--y);
+  font-weight: 700;
+  font-size: 15px;
+}
+.chip.rank {
+  background: var(--acc);
+  color: var(--on-acc);
+}
+.coin-ico,
+.star-ico {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  flex: none;
+}
+.coin-ico {
+  background: radial-gradient(circle at 35% 35%, #ffe48a 0 25%, #e0a100 30% 70%, #a86f00 75%);
+}
+.star-ico {
+  background: #f6c445;
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  border-radius: 0;
+}
+
+/* ---------- layout ---------- */
+
+.cab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: clamp(16px, 2.5vw, 28px);
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 max(4vw, 16px) 48px;
+  align-items: start;
+}
+@media (max-width: 880px) {
+  .cab {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body[data-screen="board"] .stage,
+  body[data-screen="log"] .stage {
+    display: none;
+  }
+}
+
+/* ---------- the cabinet screen ---------- */
+
+.stage {
+  position: sticky;
+  top: 12px;
+  padding: 14px;
+  border-radius: 26px;
+  background: radial-gradient(circle at 14px 14px, #8a9aa2 0 3px, transparent 4px),
+    radial-gradient(circle at calc(100% - 14px) 14px, #8a9aa2 0 3px, transparent 4px),
+    radial-gradient(circle at 14px calc(100% - 14px), #8a9aa2 0 3px, transparent 4px),
+    radial-gradient(circle at calc(100% - 14px) calc(100% - 14px), #8a9aa2 0 3px, transparent 4px),
+    linear-gradient(#2a3136, #1b2124);
+  border: 4px solid #17150f;
+  box-shadow:
+    0 12px 0 rgba(0, 0, 0, 0.28),
+    inset 0 2px 0 rgba(255, 255, 255, 0.08);
+}
+@media (max-width: 880px) {
+  .stage {
+    position: relative;
+    top: 0;
+  }
+}
+.stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6);
+}
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border-radius: 16px;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
+}
+.stage text {
+  font-family: Inter, system-ui, sans-serif;
+}
+.slot .base {
+  fill: #2c3a41;
+}
+.slot .body {
+  fill: #3b4a52;
+  stroke: #17150f;
+  stroke-width: 2.5;
+}
+.slot .shaft {
+  fill: #17150f;
+}
+.slot.now .body {
+  fill: #c86a2c;
+  animation: glowpulse 1s ease-in-out infinite alternate;
+}
+.slot.ok .body {
+  fill: #f6c445;
+}
+.slot.bad .body {
+  fill: #c8372d;
+}
+@keyframes glowpulse {
+  from {
+    opacity: 0.65;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.burn {
+  animation: shake 0.5s linear;
+}
+.burn .flash {
+  animation: flash 0.9s ease-out;
+}
+@keyframes shake {
+  20% {
+    transform: translate(-9px, 3px);
+  }
+  40% {
+    transform: translate(8px, -4px);
+  }
+  60% {
+    transform: translate(-6px, 2px);
+  }
+  80% {
+    transform: translate(3px, -1px);
+  }
+}
+@keyframes flash {
+  from {
+    opacity: 0.8;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---------- the panel ---------- */
+
+.panel {
+  background: var(--card);
+  border: 4px solid var(--ink);
+  border-radius: 26px;
+  padding: clamp(22px, 3vw, 36px);
+  box-shadow: 0 12px 0 rgba(0, 0, 0, 0.2);
+}
+.lead {
+  font-size: 19px;
+}
+.kicker {
+  font:
+    700 15px "Chakra Petch",
+    sans-serif;
+  color: var(--acc);
+  margin: 0 0 4px;
+  letter-spacing: 0.02em;
+}
+.small {
+  font-size: 14px;
+  color: var(--mute);
+}
+.rule {
+  border-top: 3px dashed var(--ln);
+  margin: 10px 0 18px;
+}
+
+.screen {
+  animation: enter 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+
+/* ---------- buttons ---------- */
+
+.b {
+  font: inherit;
+  font-weight: 700;
+  min-height: 50px;
+  padding: 10px 20px;
+  border-radius: 14px;
+  border: 3px solid var(--ink);
+  background: var(--ink);
+  color: var(--y);
+  cursor: pointer;
+  box-shadow:
+    0 5px 0 var(--y-deep),
+    0 5px 0 3px var(--ink);
+  transition:
+    transform 0.08s,
+    box-shadow 0.08s;
+  margin-bottom: 8px;
+}
+.b:hover {
+  transform: translateY(-2px);
+}
+.b:active {
+  transform: translateY(4px);
+  box-shadow:
+    0 1px 0 var(--y-deep),
+    0 1px 0 3px var(--ink);
+}
+.b.ghost {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow:
+    0 5px 0 var(--ln),
+    0 5px 0 3px var(--ink);
+}
+.b.go {
+  background: linear-gradient(100deg, var(--acc) 40%, color-mix(in srgb, var(--acc) 70%, white) 50%, var(--acc) 60%) 0 0 /
+    250% 100%;
+  border-color: var(--ink);
+  color: var(--on-acc);
+  box-shadow:
+    0 5px 0 var(--acc-deep),
+    0 5px 0 3px var(--ink);
+  animation: shine 3.5s ease-in-out infinite;
+}
+.b.go.big {
+  font-size: 21px;
+  padding: 14px 34px;
+}
+@keyframes shine {
+  0%,
+  70% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -50% 0;
+  }
+}
+.b:disabled {
+  opacity: 0.45;
+  cursor: default;
+  transform: none;
+}
+:focus-visible {
+  outline: 4px solid var(--acc);
+  outline-offset: 4px;
+}
+.btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin: 0 0 16px;
+}
+
+/* ---------- training ---------- */
+
+.dots {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+.dots i {
+  width: 34px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--ln);
+}
+.dots i.done {
+  background: var(--ink);
+}
+.dots i.now {
+  background: var(--acc);
+}
+.slider {
+  flex-basis: 100%;
+}
+.slider div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.slider label {
+  font-weight: 700;
+}
+.slider span {
+  font:
+    700 28px "Chakra Petch",
+    sans-serif;
+  color: var(--acc);
+}
+input[type="range"] {
+  width: 100%;
+  height: 44px;
+  accent-color: var(--acc);
+  margin: 0;
+}
+
+/* ---------- results ---------- */
+
+.say {
+  font-weight: 600;
+  min-height: 1.6em;
+  border-radius: 14px;
+}
+.say.win,
+.say.fail,
+.say.even {
+  padding: 14px 16px;
+  border: 3px solid var(--ink);
+  animation: stamp 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.say.win {
+  background: var(--win);
+}
+.say.fail {
+  background: var(--fail);
+}
+.say.even {
+  background: var(--card-2);
+}
+@keyframes stamp {
+  from {
+    transform: scale(0.94) rotate(-1deg);
+    opacity: 0;
+  }
+}
+
+#stars {
+  font-size: 54px;
+  line-height: 1;
+  color: var(--gold);
+  letter-spacing: 6px;
+  margin: 0 0 14px;
+}
+#stars span {
+  display: inline-block;
+  animation: pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+#stars span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+#stars span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes pop {
+  from {
+    transform: scale(0) rotate(-40deg);
+  }
+}
+
+/* ---------- the shift ---------- */
+
+.purse {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 8px;
+}
+.purse .coin-ico {
+  width: 26px;
+  height: 26px;
+}
+.purse b {
+  font:
+    700 32px "Chakra Petch",
+    sans-serif;
+}
+.purse span {
+  color: var(--mute);
+  font-size: 15px;
+  margin-left: auto;
+}
+.meter {
+  height: 14px;
+  border-radius: 7px;
+  background: var(--ln);
+  overflow: hidden;
+  margin: 0 0 18px;
+  border: 2px solid var(--ink);
+}
+.meter i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #e0a100, #f6c445);
+  transition: width 0.5s;
+}
+
+.ticket {
+  position: relative;
+  background: var(--card-2);
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  padding: 22px 20px 6px;
+  margin: 0 0 16px;
+}
+.ticket::before,
+.ticket::after {
+  content: "";
+  position: absolute;
+  top: 46px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 3px solid var(--ink);
+}
+.ticket::before {
+  left: -13px;
+  clip-path: inset(0 0 0 50%);
+}
+.ticket::after {
+  right: -13px;
+  clip-path: inset(0 50% 0 0);
+}
+.stamp {
+  position: absolute;
+  top: -14px;
+  right: 18px;
+  padding: 2px 10px;
+  border: 3px solid var(--acc);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--acc);
+  font:
+    700 13px "Chakra Petch",
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(3deg);
+}
+
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 16px;
+}
+legend {
+  font-weight: 700;
+  margin-bottom: 8px;
+  padding: 0;
+}
+.chips {
+  display: grid;
+  gap: 8px;
+}
+.chips label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 3px solid var(--ln);
+  border-radius: 14px;
+  cursor: pointer;
+  background: var(--card);
+  transition:
+    border-color 0.12s,
+    transform 0.12s;
+}
+.chips label:hover {
+  transform: translateX(3px);
+}
+.chips input {
+  accent-color: var(--acc);
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex: none;
+}
+.chips label:has(:checked) {
+  border-color: var(--ink);
+  background: var(--win);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.chips label:has(:focus-visible) {
+  outline: 4px solid var(--acc);
+  outline-offset: 3px;
+}
+.num {
+  margin: 0 0 16px;
+}
+.num label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.num input {
+  font:
+    700 22px Inter,
+    sans-serif;
+  width: 9em;
+  min-height: 52px;
+  padding: 8px 14px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: inset 0 3px 0 var(--ln);
+}
+
+/* ---------- board and logbook ---------- */
+
+.jobs {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px;
+  display: grid;
+  gap: 12px;
+}
+.job {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+.star-row {
+  color: var(--gold);
+  letter-spacing: 3px;
+  font-size: 20px;
+  white-space: nowrap;
+}
+.log {
+  padding-left: 1.4em;
+  margin: 0 0 20px;
+}
+.log li {
+  margin: 0.7em 0;
+  max-width: 64ch;
+}
+.log li.locked {
+  color: var(--mute);
+}
+.map {
+  padding-left: 1.2em;
+  margin: 0 0 20px;
+}
+.map li {
+  margin: 0.4em 0;
+  max-width: 64ch;
+}
+
+/* ---------- effects ---------- */
+
+#fx {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 20;
+}
+.float {
+  position: fixed;
+  z-index: 21;
+  transform: translate(-50%, -50%);
+  font:
+    700 28px "Chakra Petch",
+    sans-serif;
+  pointer-events: none;
+  animation: floatup 1.2s ease-out forwards;
+  text-shadow: 0 2px 0 #17150f;
+}
+.float.gain {
+  color: #f6c445;
+}
+.float.loss {
+  color: #ff6a4d;
+}
+@keyframes floatup {
+  to {
+    transform: translate(-50%, -180%);
+    opacity: 0;
+  }
+}
+
+.noscript {
+  padding: 24px;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

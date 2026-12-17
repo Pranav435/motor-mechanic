@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motor Mechanic</title>
+<meta name="description" content="A game about how DC motors work and how robots control them. Train on a live motor, then run a workshop: fix motors by ear, set conveyor speeds and spec robot arms and dog legs. Built to be played with a screen reader.">
+<meta property="og:title" content="Motor Mechanic">
+<meta property="og:description" content="A game about DC motors and motor control, built to be played by ear.">
+<meta name="theme-color" content="#f6c445">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body data-screen="title">
+
+<header class="bar">
+<button class="logo" id="home"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#17150f"/><path d="M6 11A11 11 0 0 1 11 6L13 9A7 7 0 0 0 9 13Z" fill="#c8372d"/><path d="M26 21A11 11 0 0 1 21 26L19 23A7 7 0 0 0 23 19Z" fill="#2f5d8a"/><g class="logo-rotor"><circle cx="16" cy="16" r="6" fill="#c86a2c"/><rect x="15" y="9" width="2" height="14" fill="#ffd2ad"/></g></svg>Motor Mechanic</button>
+<p class="hud">
+<span class="chip" aria-hidden="true"><i class="coin-ico"></i><span id="hud-coins">0 coins</span></span>
+<span class="chip" aria-hidden="true"><i class="star-ico"></i><span id="hud-stars">0 of 21 stars</span></span>
+<span class="chip rank" aria-hidden="true" id="hud-rank">Apprentice</span>
+<span class="sr" id="hud-spoken"></span>
+</p>
+</header>
+
+<div class="cab">
+
+<div class="stage" id="stage" aria-hidden="true">
+<svg id="stage-svg" viewBox="0 0 560 440">
+<defs>
+<radialGradient id="core" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#93a5ae"/><stop offset="1" stop-color="#34444d"/></radialGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".95"/><stop offset=".45" stop-color="#ff8a3c" stop-opacity=".55"/><stop offset="1" stop-color="#ff5a00" stop-opacity="0"/></radialGradient>
+<radialGradient id="screen" cx="50%" cy="35%" r="80%"><stop offset="0" stop-color="#22303a"/><stop offset="1" stop-color="#131a1e"/></radialGradient>
+<pattern id="sandp" width="12" height="10" patternUnits="userSpaceOnUse"><rect width="12" height="10" fill="#8c6a32"/><circle cx="3" cy="3" r="1.4" fill="#d9b46a"/><circle cx="9" cy="7" r="1.1" fill="#b48a42"/></pattern>
+<clipPath id="strip"><rect x="8" y="306" width="544" height="126" rx="14"/></clipPath>
+</defs>
+
+<rect x="0" y="0" width="560" height="440" fill="url(#screen)"/>
+
+<!-- the motor, cut in half: stator, magnets, rotor and coils -->
+<ellipse cx="150" cy="286" rx="104" ry="7" fill="#000" opacity=".35"/>
+<circle cx="150" cy="160" r="120" fill="#2c3a41"/>
+<path d="M50 100A120 120 0 0 1 250 100" fill="none" stroke="#8aa3ad" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+<circle cx="150" cy="160" r="96" fill="#10171b"/>
+<path d="M88.3 233.5A96 96 0 0 1 88.3 86.5L102.4 103.3A74 74 0 0 0 102.4 216.7Z" fill="#c8372d"/>
+<path d="M211.7 86.5A96 96 0 0 1 211.7 233.5L197.6 216.7A74 74 0 0 0 197.6 103.3Z" fill="#2f5d8a"/>
+<text x="42" y="167" fill="#fff" font-weight="700" font-size="20" text-anchor="middle">N</text>
+<text x="258" y="167" fill="#fff" font-weight="700" font-size="20" text-anchor="middle">S</text>
+<g id="rot">
+<circle cx="150" cy="160" r="64" fill="url(#core)"/>
+<path d="M150 96V124M150 196V224M94.6 128L118.8 142M181.2 178L205.4 192M94.6 192L118.8 178M181.2 142L205.4 128" stroke="#26333a" stroke-width="3"/>
+<circle id="glow1" cx="150" cy="114" r="32" fill="url(#glow)" opacity="0"/>
+<circle id="glow2" cx="150" cy="206" r="32" fill="url(#glow)" opacity="0"/>
+<line x1="150" y1="114" x2="150" y2="206" stroke="#d27a3c" stroke-width="6" opacity=".55"/>
+<circle id="coil1" cx="150" cy="114" r="13" fill="#c86a2c" stroke="#ffd2ad" stroke-width="2"/>
+<circle cx="150" cy="114" r="4" fill="#fff6ef"/>
+<circle id="coil2" cx="150" cy="206" r="13" fill="#c86a2c" stroke="#ffd2ad" stroke-width="2"/>
+<path d="M145 201l10 10M155 201l-10 10" stroke="#fff6ef" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="150" cy="160" r="16" fill="#b87333" stroke="#17150f" stroke-width="2"/>
+<path d="M150 144V176" stroke="#17150f" stroke-width="2"/>
+<circle cx="150" cy="160" r="6" fill="#cfd8dc"/>
+</g>
+<rect x="124" y="155" width="9" height="10" rx="2" fill="#2b2b2b"/>
+<rect x="167" y="155" width="9" height="10" rx="2" fill="#2b2b2b"/>
+<g id="brush-sparks" stroke="#fff3b0" stroke-width="2" stroke-linecap="round">
+<line x1="168" y1="160" x2="178" y2="156" opacity="0"/>
+<line x1="168" y1="162" x2="176" y2="168" opacity="0"/>
+<line x1="132" y1="160" x2="122" y2="164" opacity="0"/>
+<line x1="132" y1="158" x2="124" y2="152" opacity="0"/>
+</g>
+
+<!-- gauges -->
+<path d="M315 165A105 105 0 0 1 525 165" fill="none" stroke="#2c383e" stroke-width="18" stroke-linecap="round"/>
+<path id="band" d="" fill="none" stroke="#f6c445" stroke-width="18" opacity=".9"/>
+<g id="ticks" stroke="#8aa3ad" stroke-width="2"></g>
+<text x="309" y="188" fill="#9fb0b8" font-size="13" text-anchor="middle">0</text>
+<text x="420" y="48" fill="#9fb0b8" font-size="13" text-anchor="middle">3k</text>
+<text x="531" y="188" fill="#9fb0b8" font-size="13" text-anchor="middle">6k</text>
+<line id="needle" x1="420" y1="165" x2="330" y2="165" stroke="#ff8a5c" stroke-width="5" stroke-linecap="round"/>
+<circle cx="420" cy="165" r="10" fill="#e9eef0"/>
+<text id="rpm-text" x="420" y="205" fill="#fff" font-size="28" font-weight="700" text-anchor="middle">0</text>
+<text x="420" y="222" fill="#9fb0b8" font-size="12" text-anchor="middle">rpm</text>
+<text x="300" y="246" fill="#9fb0b8" font-size="12">amps</text>
+<text id="amp-text" x="540" y="246" fill="#fff" font-size="12" font-weight="700" text-anchor="end">0.0 A</text>
+<rect x="300" y="252" width="240" height="12" rx="6" fill="#2c383e"/>
+<rect id="amp-fill" x="300" y="252" width="0" height="12" rx="6" fill="#ff8a5c"/>
+<line id="amp-limit" x1="0" x2="0" y1="247" y2="269" stroke="#ff4d4d" stroke-width="3" opacity="0"/>
+<text x="300" y="280" fill="#9fb0b8" font-size="12">heat</text>
+<text id="heat-text" x="540" y="280" fill="#fff" font-size="12" font-weight="700" text-anchor="end">0 W</text>
+<rect x="300" y="286" width="240" height="12" rx="6" fill="#2c383e"/>
+<rect id="heat-fill" x="300" y="286" width="0" height="12" rx="6" fill="#f6c445"/>
+
+<!-- the job scene -->
+<rect x="8" y="306" width="544" height="126" rx="14" fill="#0e1417"/>
+<g clip-path="url(#strip)">
+<rect id="sand" x="8" y="404" width="560" height="28" fill="url(#sandp)" style="display:none"/>
+<line id="ground" x1="8" y1="404" x2="552" y2="404" stroke="#4a5960" stroke-width="3" stroke-dasharray="22 10"/>
+
+<g id="sc-bench">
+<rect x="120" y="380" width="420" height="10" rx="3" fill="#7a5a36"/>
+<rect x="136" y="390" width="8" height="14" fill="#5b4228"/>
+<rect x="516" y="390" width="8" height="14" fill="#5b4228"/>
+<g id="slots">
+<g class="slot todo" transform="translate(170 0)"><rect class="base" x="-16" y="370" width="32" height="10" rx="2"/><circle class="body" cx="0" cy="352" r="17"/><circle class="shaft" cx="0" cy="352" r="6"/></g>
+<g class="slot todo" transform="translate(250 0)"><rect class="base" x="-16" y="370" width="32" height="10" rx="2"/><circle class="body" cx="0" cy="352" r="17"/><circle class="shaft" cx="0" cy="352" r="6"/></g>
+<g class="slot todo" transform="translate(330 0)"><rect class="base" x="-16" y="370" width="32" height="10" rx="2"/><circle class="body" cx="0" cy="352" r="17"/><circle class="shaft" cx="0" cy="352" r="6"/></g>
+<g class="slot todo" transform="translate(410 0)"><rect class="base" x="-16" y="370" width="32" height="10" rx="2"/><circle class="body" cx="0" cy="352" r="17"/><circle class="shaft" cx="0" cy="352" r="6"/></g>
+<g class="slot todo" transform="translate(490 0)"><rect class="base" x="-16" y="370" width="32" height="10" rx="2"/><circle class="body" cx="0" cy="352" r="17"/><circle class="shaft" cx="0" cy="352" r="6"/></g>
+</g>
+</g>
+
+<g id="sc-belt">
+<g id="box-0"><rect x="150" y="338" width="36" height="30" rx="3" fill="#c98f4e" stroke="#17150f" stroke-width="2.5"/><path d="M150 348H186" stroke="#8a5a2b" stroke-width="3"/></g>
+<g id="box-1"><rect x="150" y="342" width="30" height="26" rx="3" fill="#d9a066" stroke="#17150f" stroke-width="2.5"/><path d="M165 342V368" stroke="#8a5a2b" stroke-width="3"/></g>
+<g id="box-2"><rect x="150" y="334" width="40" height="34" rx="3" fill="#b77c3e" stroke="#17150f" stroke-width="2.5"/><path d="M150 346H190" stroke="#7a4b20" stroke-width="3"/></g>
+<rect x="150" y="368" width="360" height="32" rx="16" fill="#1d262b" stroke="#4a585f" stroke-width="4"/>
+<line id="belt-dash" x1="160" y1="368" x2="500" y2="368" stroke="#f6c445" stroke-width="3" stroke-dasharray="8 16"/>
+<g id="roller-a"><circle cx="150" cy="384" r="15" fill="#2c3a41" stroke="#8a9aa2" stroke-width="3"/><path d="M150 371V397M137 384H163" stroke="#8a9aa2" stroke-width="3"/></g>
+<g id="roller-b"><circle cx="510" cy="384" r="15" fill="#2c3a41" stroke="#8a9aa2" stroke-width="3"/><path d="M510 371V397M497 384H523" stroke="#8a9aa2" stroke-width="3"/></g>
+</g>
+
+<g id="sc-rover"><g id="rover">
+<g id="cargo"><rect x="258" y="314" width="46" height="30" rx="3" fill="#c98f4e" stroke="#17150f" stroke-width="2.5"/><path d="M258 326H304" stroke="#8a5a2b" stroke-width="3"/><rect x="306" y="326" width="24" height="18" rx="2" fill="#d9a066" stroke="#17150f" stroke-width="2.5"/></g>
+<rect x="240" y="344" width="110" height="40" rx="10" fill="#2f5d8a" stroke="#17150f" stroke-width="3"/>
+<rect x="318" y="352" width="24" height="14" rx="3" fill="#7ef9ff" opacity=".85"/>
+<rect x="248" y="370" width="56" height="6" rx="3" fill="#f6c445"/>
+<g id="wheel-a"><circle cx="264" cy="390" r="14" fill="#17150f" stroke="#8a9aa2" stroke-width="2.5"/><path d="M264 378V402M252 390H276" stroke="#4a585f" stroke-width="2.5"/><circle cx="264" cy="390" r="5" fill="#8a9aa2"/></g>
+<g id="wheel-b"><circle cx="326" cy="390" r="14" fill="#17150f" stroke="#8a9aa2" stroke-width="2.5"/><path d="M326 378V402M314 390H338" stroke="#4a585f" stroke-width="2.5"/><circle cx="326" cy="390" r="5" fill="#8a9aa2"/></g>
+</g></g>
+
+<g id="sc-dog"><g id="dog">
+<line id="leg-0" x1="234" y1="368" x2="234" y2="402" stroke="#9aa7ad" stroke-width="7" stroke-linecap="round"/>
+<line id="leg-1" x1="254" y1="368" x2="254" y2="402" stroke="#6f7d84" stroke-width="7" stroke-linecap="round"/>
+<line id="leg-2" x1="288" y1="368" x2="288" y2="402" stroke="#9aa7ad" stroke-width="7" stroke-linecap="round"/>
+<line id="leg-3" x1="308" y1="368" x2="308" y2="402" stroke="#6f7d84" stroke-width="7" stroke-linecap="round"/>
+<g id="dog-body">
+<path d="M222 346Q206 336 210 322" stroke="#9aa7ad" stroke-width="5" fill="none" stroke-linecap="round"/>
+<rect x="220" y="340" width="100" height="30" rx="13" fill="#c8372d" stroke="#17150f" stroke-width="3"/>
+<rect x="236" y="348" width="40" height="8" rx="4" fill="#f6c445"/>
+<rect x="316" y="316" width="40" height="30" rx="9" fill="#c8372d" stroke="#17150f" stroke-width="3"/>
+<path d="M322 316L328 302L336 316Z" fill="#17150f"/>
+<circle cx="344" cy="328" r="4" fill="#7ef9ff"/>
+</g>
+</g></g>
+
+<g id="rock" style="display:none"><path d="M362 404L368 380L386 370L406 378L414 404Z" fill="#6b7378" stroke="#17150f" stroke-width="3"/><path d="M378 386L392 382" stroke="#8d969b" stroke-width="2"/></g>
+
+<g id="sc-push">
+<g id="push-bot">
+<rect x="160" y="350" width="86" height="40" rx="8" fill="#2f5d8a" stroke="#17150f" stroke-width="3"/>
+<rect x="168" y="358" width="26" height="12" rx="3" fill="#7ef9ff" opacity=".85"/>
+<rect x="246" y="344" width="10" height="52" rx="3" fill="#8a9aa2" stroke="#17150f" stroke-width="2.5"/>
+<circle cx="180" cy="392" r="12" fill="#17150f" stroke="#8a9aa2" stroke-width="2.5"/>
+<circle cx="226" cy="392" r="12" fill="#17150f" stroke="#8a9aa2" stroke-width="2.5"/>
+</g>
+<g id="crate">
+<rect x="256" y="340" width="64" height="64" rx="3" fill="#c98f4e"/>
+<path d="M256 340L320 404M320 340L256 404" stroke="#8a5a2b" stroke-width="4"/>
+<rect x="256" y="340" width="64" height="64" rx="3" fill="none" stroke="#17150f" stroke-width="3"/>
+</g>
+</g>
+
+<g id="sc-arm">
+<path d="M214 404L286 404L274 386L226 386Z" fill="#2c3a41" stroke="#17150f" stroke-width="3"/>
+<g id="arm-link">
+<rect x="246" y="384" width="110" height="16" rx="8" fill="#f6c445" stroke="#17150f" stroke-width="3"/>
+<rect x="346" y="374" width="12" height="36" rx="3" fill="#8a9aa2" stroke="#17150f" stroke-width="2.5"/>
+<rect x="358" y="380" width="24" height="22" rx="3" fill="#c8372d" stroke="#17150f" stroke-width="2.5"/>
+</g>
+<circle cx="250" cy="392" r="13" fill="#8a9aa2" stroke="#17150f" stroke-width="3"/>
+<circle cx="250" cy="392" r="4" fill="#17150f"/>
+</g>
+</g>
+
+<!-- Sprocket, the workshop robot -->
+<g id="mascot">
+<rect x="36" y="398" width="36" height="8" rx="4" fill="#17150f"/>
+<line x1="32" y1="366" x2="20" y2="388" stroke="#f6c445" stroke-width="7" stroke-linecap="round"/>
+<g id="wave-arm"><line x1="76" y1="366" x2="90" y2="386" stroke="#f6c445" stroke-width="7" stroke-linecap="round"/></g>
+<rect x="32" y="356" width="44" height="44" rx="9" fill="#f6c445" stroke="#17150f" stroke-width="3"/>
+<circle cx="54" cy="378" r="5" fill="#ff8a5c"/>
+<rect x="48" y="348" width="12" height="10" fill="#17150f"/>
+<line x1="54" y1="310" x2="54" y2="298" stroke="#f6c445" stroke-width="3"/>
+<circle id="bulb" cx="54" cy="295" r="5" fill="#ff8a5c"/>
+<rect x="22" y="310" width="64" height="42" rx="11" fill="#f6c445" stroke="#17150f" stroke-width="3"/>
+<rect x="29" y="317" width="50" height="28" rx="7" fill="#17150f"/>
+<path id="eye-l" d="M39 324h8v11h-8z" fill="#7ef9ff" stroke-width="3" stroke-linecap="round"/>
+<path id="eye-r" d="M61 324h8v11h-8z" fill="#7ef9ff" stroke-width="3" stroke-linecap="round"/>
+<path id="mouth" d="M46 340 Q54 343 62 340" fill="none" stroke="#7ef9ff" stroke-width="3" stroke-linecap="round"/>
+</g>
+
+<rect class="flash" x="0" y="0" width="560" height="440" rx="16" fill="#ff4d2e" opacity="0"/>
+</svg>
+</div>
+
+<main class="panel">
+
+<section class="screen" id="screen-title">
+<h1 tabindex="-1">Motor Mechanic</h1>
+<p class="lead">You run a robot workshop. Each job starts with a short training session where you run a motor and hear why it behaves the way it does. Then you work a shift: clients bring contracts, you pick the parts and settings, and the robot runs for real. Build it right and cheap and you get paid. Build it wrong and you'll hear it fail.</p>
+<p>It's played by ear, so turn your sound up.</p>
+<div class="btns"><button class="b go big" id="play">Start</button><button class="b ghost" id="to-board">Job board</button><button class="b ghost" id="to-log">Logbook</button></div>
+<p class="small">Built on Practical DC Motor Science for Robotics People, by Ganesh Sreedhar with Andy Ruina. Open source on <a href="https://github.com/Pranav435/motor-mechanic">GitHub</a>.</p>
+</section>
+
+<section class="screen" id="screen-board" hidden>
+<h2 tabindex="-1">Job board</h2>
+<p id="board-summary"></p>
+<ol class="jobs" id="jobs"></ol>
+<div class="btns"><button class="b ghost" id="board-log">Logbook</button></div>
+</section>
+
+<section class="screen" id="screen-job" hidden>
+<p class="kicker" id="job-kicker"></p>
+<h2 tabindex="-1" id="job-title"></h2>
+
+<div id="train">
+<div class="dots" id="train-dots" aria-hidden="true"></div>
+<h3 tabindex="-1" id="train-title"></h3>
+<p id="train-text"></p>
+<div class="btns" id="train-tools"></div>
+<p class="say" id="train-result" role="status" aria-live="polite"></p>
+<div class="btns"><button class="b go" id="train-next">Next</button><button class="b ghost" id="train-back">Back</button><button class="b ghost" id="train-skip">Skip to the shift</button></div>
+</div>
+
+<div id="shift" hidden>
+<div class="purse" aria-hidden="true"><i class="coin-ico"></i><b id="purse">0 coins</b><span id="purse-of"></span></div>
+<div class="meter" aria-hidden="true"><i id="shift-meter"></i></div>
+<div class="ticket">
+<span class="stamp" aria-hidden="true">Work order</span>
+<h3 tabindex="-1" id="contract-title"></h3>
+<p id="contract-brief"></p>
+<div id="contract-box"></div>
+</div>
+<p class="say" id="result" role="status" aria-live="polite"></p>
+<div id="stars" aria-hidden="true"></div>
+<div class="btns"><button class="b go" id="next-contract" hidden>Next contract</button><button class="b go" id="next-job" hidden>Next job</button><button class="b ghost" id="retry" hidden>Work the shift again</button><button class="b ghost" id="read-log" hidden>Read the logbook page</button><button class="b ghost" id="back-to-training">Back to training</button></div>
+</div>
+
+<div class="rule"></div>
+<div class="btns"><button class="b ghost" id="job-board">Job board</button></div>
+</section>
+
+<section class="screen" id="screen-log" hidden>
+<h2 tabindex="-1">Logbook</h2>
+<p>One page for every job you finish. Fill them all and you have the whole PDF in your head.</p>
+<ol class="log" id="log"></ol>
+<h3>Where things are in the PDF</h3>
+<ul class="map">
+<li>Pages 1 to 3, the force on a wire. Skim.</li>
+<li>Pages 4 to 9, the loop, the commutator and extra coils. Read the words, skip the cross products.</li>
+<li>Pages 9 to 11, deriving Kt from poles and flux. Safe to skip.</li>
+<li>Pages 11 to 17, back EMF, the two-equation model, stall and no-load. The core. Read slowly.</li>
+<li>Pages 17 to 24, gearing and reflected inertia. Read the conclusions.</li>
+<li>Pages 24 to 29, brushed motors and the control ladder. The practical half.</li>
+</ul>
+<p class="small">If your copy of the PDF isn't tagged, its equations may read oddly with a screen reader. Every logbook page puts the important ones into words.</p>
+<div class="btns"><button class="b ghost" id="log-board">Job board</button></div>
+</section>
+
+</main>
+</div>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<noscript><p class="noscript">Motor Mechanic needs JavaScript to run.</p></noscript>
+</body>
+</html>
